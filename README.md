@@ -1,8 +1,8 @@
-# My Truck — Addy & Lexie
+# My Truck — Addy & Alexis
 
 ## Per-girl pages (Dec 2026)
 
-- `addelyn/` is Addy's page and `alexis/` is Lexie's page. Each opens as that girl only (no "who's playing" chooser). The root page keeps the chooser.
+- `addelyn/` is Addy's page and `alexis/` is Alexis's page. Each opens as that girl only (no "who's playing" chooser). The root page keeps the chooser.
 - Edit the files in the repo root, then run `sh sync-girl-pages.sh`. It copies the app into both folders and locks each copy to its girl (`<html data-driver="addy|lexie">`).
 - Truck day is set once in `app.js` (`DELIVERY`, Fri Dec 11 2026, start of the day, Pacific time). Ages on the licence are in `people` in `app.js`.
 - New styles for the Dec 9 changes are in `dec9.css`.
@@ -38,7 +38,7 @@ The previous Garage promo card, spec chips, close-up strip, standalone remote pl
 
 ## Profiles and saved progress
 
-Two independent profiles remain: **Addy** and **Lexie**. Progress and licence photos remain private to the current browser. The existing storage key **`my-truck-v2`** and per-profile fields are retained:
+Two independent profiles remain: **Addy** and **Alexis**. Progress and licence photos remain private to the current browser. The existing storage key **`my-truck-v2`** and per-profile fields are retained:
 
 ```json
 {

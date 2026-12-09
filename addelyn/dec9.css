@@ -134,7 +134,7 @@ body.truck-arrived .delivery-banner{background:linear-gradient(120deg,#e33237,#f
 .cd-go{min-width:220px;min-height:54px;font-size:15px!important;margin-top:6px}
 body.truck-arrived .cd-clock{display:none}
 body.truck-arrived .countdown-modal{background:radial-gradient(120% 90% at 50% 25%,#ff5a5f 0%,#a3141c 50%,#3b0509 100%)!important}
-body.truck-arrived .cd-wrap h2{font-size:46px;animation:partyPulse 1s ease-in-out infinite}
+body.truck-arrived .cd-wrap h2{font-size:38px;animation:partyPulse 1s ease-in-out infinite}
 body.truck-arrived .cd-kicker{color:#fff}
 body.truck-arrived .cd-sub{color:#fff}
 body.truck-arrived .cd-truck{animation:truckParty .9s ease-in-out infinite}

@@ -14,8 +14,8 @@
     return garage.tailgate ? 'garage/rear-tailgate.webp' : lit ? 'garage/rear-lights.webp' : 'garage/rear.webp';
   }
   const people = {
-    addy: { short: 'Addy', name: 'Addelyn Wood', initial: 'A', number: 'WL-ADDY-01', age: 'Big kid!' },
-    lexie: { short: 'Lexie', name: 'Alexis Wood', initial: 'L', number: 'WL-LEX-02', age: 'Big kid!' }
+    addy: { short: 'Addy', name: 'Addelyn Wood', initial: 'A', number: 'WL-ADDY-01', age: '5' },
+    lexie: { short: 'Alexis', name: 'Alexis Wood', initial: 'A', number: 'WL-LEX-02', age: '5' }
   };
   // Per-girl pages (addelyn/, alexis/) set <html data-driver="addy|lexie">: that page is hers alone, no switching.
   const FIXED = people[document.documentElement.dataset.driver] ? document.documentElement.dataset.driver : null;
@@ -972,11 +972,11 @@
       $('cdSub').textContent = 'until truck day!';
       $('cdKicker').textContent = 'FRIDAY, DECEMBER 11';
     } else {
-      $('countdown').textContent = 'IT’S HERE!';
+      $('countdown').textContent = 'TODAY!';
       $('countdownLabel').textContent = '🎉 TRUCK';
-      $('cdTitle').textContent = 'Your truck is here!';
+      $('cdTitle').textContent = 'Your truck is ready to be delivered!';
       $('cdKicker').textContent = 'IT’S TRUCK DAY!';
-      $('cdSub').textContent = 'Go find a grown-up and go for a drive!';
+      $('cdSub').textContent = 'Watch for the delivery truck!';
       if (!arrivedShown) {
         arrivedShown = true;
         const today = new Date().toDateString();
@@ -1350,7 +1350,7 @@
 
   /* ---------- Radio: original-arrangement nursery tunes (public domain) plus any songs dropped into audio/ ---------- */
   const SONGS = [
-    { name:'BIRTHDAY FM', sub:'Happy Birthday, Addy & Lexie!', bpm:120, lead:'triangle', notes:[[67,.75],[67,.25],[69,1],[67,1],[72,1],[71,2],[67,.75],[67,.25],[69,1],[67,1],[74,1],[72,2],[67,.75],[67,.25],[79,1],[76,1],[72,1],[71,1],[69,2],[77,.75],[77,.25],[76,1],[72,1],[74,1],[72,3]] },
+    { name:'BIRTHDAY FM', sub:'Happy Birthday, Addy & Alexis!', bpm:120, lead:'triangle', notes:[[67,.75],[67,.25],[69,1],[67,1],[72,1],[71,2],[67,.75],[67,.25],[69,1],[67,1],[74,1],[72,2],[67,.75],[67,.25],[79,1],[76,1],[72,1],[71,1],[69,2],[77,.75],[77,.25],[76,1],[72,1],[74,1],[72,3]] },
     { name:'TRUCK TUNES', sub:'The Wheels on the Truck', bpm:132, lead:'square', notes:[[72,1],[77,.5],[77,.5],[77,.5],[77,.5],[81,.5],[84,.5],[81,.5],[77,.5],[79,1],[76,.5],[72,1.5],[84,1],[81,.5],[77,1.5],[72,1],[77,.5],[77,.5],[77,.5],[77,.5],[81,.5],[84,.5],[81,.5],[77,.5],[79,1],[72,1],[77,2]] },
     { name:'STARLIGHT 101', sub:'Twinkle Twinkle', bpm:112, lead:'sine', notes:[[72,1],[72,1],[79,1],[79,1],[81,1],[81,1],[79,2],[77,1],[77,1],[76,1],[76,1],[74,1],[74,1],[72,2],[79,1],[79,1],[77,1],[77,1],[76,1],[76,1],[74,2],[79,1],[79,1],[77,1],[77,1],[76,1],[76,1],[74,2],[72,1],[72,1],[79,1],[79,1],[81,1],[81,1],[79,2],[77,1],[77,1],[76,1],[76,1],[74,1],[74,1],[72,2]] }
   ];
@@ -1743,7 +1743,7 @@
     for (let i = 0; i < 5; i++) { const sx = w * (.1 + i * .2), sg = x.createRadialGradient(sx,0,2,sx,0,w * .22); sg.addColorStop(0,'#ffffff30'); sg.addColorStop(1,'#ffffff00'); x.fillStyle = sg; x.fillRect(sx - w * .22,0,w * .44,w * .22); }
     
     x.fillStyle = '#ffffff40'; x.font = `800 ${Math.max(10,w * .03)}px Manrope, system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillText(FIXED ? people[FIXED].short.toUpperCase() + '\'S GARAGE' : 'ADDY & LEXIE\'S GARAGE',w / 2,floorY * .55);
+    x.fillText(FIXED ? people[FIXED].short.toUpperCase() + '\'S GARAGE' : 'ADDY & ALEXIS\'S GARAGE',w / 2,floorY * .55);
     const fg = x.createLinearGradient(0,floorY,0,h); fg.addColorStop(0,'#1c1d21'); fg.addColorStop(1,'#060607');
     x.fillStyle = fg; x.fillRect(0,floorY,w,h - floorY);
     if (garage.lights) {
