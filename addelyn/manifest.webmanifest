@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "My Truck — Addy & Lexie",
-  "short_name": "My Truck",
+  "name": "Addy's Truck",
+  "short_name": "Addy's Truck",
   "description": "A playful virtual garage and driving academy for Addy and Lexie.",
   "start_url": "./index.html",
   "scope": "./",

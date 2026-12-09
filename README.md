@@ -1,5 +1,13 @@
 # My Truck — Addy & Lexie
 
+## Per-girl pages (Dec 2026)
+
+- `addelyn/` is Addy's page and `alexis/` is Lexie's page. Each opens as that girl only (no "who's playing" chooser). The root page keeps the chooser.
+- Edit the files in the repo root, then run `sh sync-girl-pages.sh`. It copies the app into both folders and locks each copy to its girl (`<html data-driver="addy|lexie">`).
+- Truck day is set once in `app.js` (`DELIVERY`, Fri Dec 11 2026, start of the day, Pacific time). Ages on the licence are in `people` in `app.js`.
+- New styles for the Dec 9 changes are in `dec9.css`.
+
+
 A near-black, phone-first pretend truck app for the red **24RAM1500 / iYofe licensed Ram 1500 RHO ride-on toy**. The application remains in `girls-ram-page/` and uses relative paths. Its controls are simulations — **this app does not connect to or operate the physical toy truck**.
 
 ## Running the app

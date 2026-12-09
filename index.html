@@ -12,9 +12,10 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Manrope:wght@500;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=DM+Sans:wght@400;500;700&family=Manrope:wght@500;700;800&display=swap">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./magic.css">
+  <link rel="stylesheet" href="./dec9.css">
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -22,7 +23,8 @@
     <header class="topbar">
       <a href="#garage" class="brand" aria-label="My Truck home"><span class="brand-mark" aria-hidden="true">MT</span><span class="brand-word">MY TRUCK<small>THE DRIVER'S CLUB</small></span></a>
       <div class="top-actions">
-        <div class="countdown-card header-delivery" aria-label="Estimated delivery"><span class="smallcaps">DELIVERY</span><strong id="countdown">DEC 11</strong><span id="countdownHint" class="sr-only">Friday · Estimated</span></div>
+        <button type="button" class="countdown-card header-delivery" id="countdownChip" aria-label="Truck delivery countdown"><span class="smallcaps" id="countdownLabel">TRUCK DAY</span><strong id="countdown">DEC 11</strong><span id="countdownHint" class="sr-only">Friday, December 11</span></button>
+        <button class="icon-button turn-button" id="turnOpen" type="button" aria-label="Turn timer"><span class="turn-icon" aria-hidden="true">⏱</span><span id="turnChip" class="turn-chip" hidden></span></button>
         <button class="icon-button" id="soundToggle" title="Toggle game sound" aria-label="Mute sound"><span id="soundIcon">♫</span></button>
         <button class="profile-pill" id="profileButton" aria-label="Change driver"><span class="profile-avatar" id="profileAvatar">A</span><span id="profileLabel">ADDY</span><span class="tiny-chevron">⌄</span></button>
       </div>
@@ -32,7 +34,12 @@
       <section id="garage" class="screen active showroom-screen" aria-labelledby="garageTitle">
         <h1 id="garageTitle" class="sr-only">My Truck garage</h1>
         <div class="showroom-shell">
-          <div class="view-toggle" role="tablist" aria-label="Truck view"><button data-screen="garage" role="tab" aria-selected="true">OUTSIDE</button><button data-screen="cabin" role="tab" aria-selected="false">INSIDE</button></div>
+          <button type="button" class="delivery-banner" id="deliveryBanner" aria-label="Open the big truck countdown">
+            <span class="db-label" id="dbLabel">YOUR TRUCK ARRIVES IN</span>
+            <span class="db-clock" id="dbClock"><span><b data-cd="d">0</b><small>DAYS</small></span><span><b data-cd="h">00</b><small>HOURS</small></span><span><b data-cd="m">00</b><small>MINS</small></span><span><b data-cd="s">00</b><small>SECS</small></span></span>
+            <span class="db-party" id="dbParty" hidden>🎉 YOUR TRUCK IS HERE! 🎉</span>
+          </button>
+          <div class="view-toggle three" role="tablist" aria-label="Truck view"><button data-screen="garage" role="tab">OUTSIDE</button><button data-screen="cabin" role="tab">INSIDE</button><button data-screen="above" role="tab">ABOVE</button></div>
           <div class="truck-stage" id="truckStage" tabindex="0" role="group" aria-label="Rotate your truck by dragging or using the left and right arrow keys">
             <span class="stage-glow" aria-hidden="true"></span>
             <span class="stage-floor" aria-hidden="true"></span>
@@ -41,10 +48,10 @@
             <div class="light-rig" id="lightRig" aria-hidden="true"></div>
             <div class="lock-badge" id="lockBadge" aria-hidden="true"><svg viewBox="0 0 64 64"><path class="shackle" d="M20 30V21a12 12 0 0 1 24 0v9" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><rect x="13" y="29" width="38" height="28" rx="7" fill="currentColor"/><circle cx="32" cy="41" r="4" fill="#0b0d10"/><rect x="30" y="42" width="4" height="8" rx="2" fill="#0b0d10"/></svg></div>
             <span id="spinHint" class="sr-only">Drag left or right to turn the truck</span>
+            <button type="button" id="detailsOpen" class="details-trigger" aria-label="Open truck details">ⓘ <span>DETAILS</span></button>
             <button id="rotateLeft" class="spin-arrow" aria-label="See the other side">‹</button>
             <button id="rotateRight" class="spin-arrow" aria-label="See the other side">›</button>
           </div>
-          <button type="button" id="detailsOpen" class="details-trigger" aria-label="Open truck details">ⓘ <span>DETAILS</span></button>
           <div class="garage-control-dock" role="group" aria-label="Pretend truck controls">
             <div class="quick-grid">
               <button class="quick-control" data-action="engine" id="engineControl"><span class="quick-icon">⏻</span><span class="quick-text">START</span><small id="engineState">ENGINE OFF</small></button>
@@ -52,7 +59,7 @@
               <button class="quick-control" data-action="lock" id="lockControl"><span class="quick-icon">♧</span><span class="quick-text">UNLOCK</span><small id="lockState">LOCKED</small></button>
               <button class="quick-control" data-action="doors" id="doorsControl"><span class="quick-icon">⌁</span><span class="quick-text">DOORS</span><small id="doorsState">CLOSED</small></button>
               <button class="quick-control" data-action="tailgate" id="tailgateControl"><span class="quick-icon">▣</span><span class="quick-text">TAILGATE</span><small id="tailgateState">CLOSED</small></button>
-              <button class="quick-control special" data-action="fob"><span class="quick-icon">◈</span><span class="quick-text">KEY FOB</span><small>REMOTE</small></button>
+              <button class="quick-control special" data-action="fob"><span class="quick-icon">◈</span><span class="quick-text">REMOTE</span><small>LOCK · UNLOCK</small></button>
             </div>
           </div>
           <div class="sr-only"><span id="viewLabel">FRONT THREE-QUARTER</span><span id="truckStatus">PARKED &amp; READY</span><div id="spinTicks"></div></div>
@@ -62,7 +69,7 @@
 
       <section id="cabin" class="screen" aria-labelledby="cabinTitle" hidden>
         <h1 id="cabinTitle" class="sr-only">Inside your truck</h1>
-        <div class="view-toggle" role="tablist" aria-label="Truck view"><button data-screen="garage" role="tab">OUTSIDE</button><button data-screen="cabin" role="tab">INSIDE</button></div>
+        <div class="view-toggle three" role="tablist" aria-label="Truck view"><button data-screen="garage" role="tab">OUTSIDE</button><button data-screen="cabin" role="tab">INSIDE</button><button data-screen="above" role="tab">ABOVE</button></div>
         <div class="cockpit-slot">
         <div class="cockpit" id="cockpit">
           <canvas id="cabinCanvas" aria-label="Your truck's dashboard. Drag the steering wheel to steer."></canvas>
@@ -76,6 +83,24 @@
           <button class="hot" data-cab="pedal" aria-label="Pedal: press and hold to drive"></button>
           <button class="cab-hint" id="cabCoach" type="button"><span id="cabHint">Let's learn to drive!</span></button>
         </div>
+        </div>
+      </section>
+
+      <section id="above" class="screen" aria-labelledby="aboveTitle" hidden>
+        <h1 id="aboveTitle" class="sr-only">Your truck from above</h1>
+        <div class="view-toggle three" role="tablist" aria-label="Truck view"><button data-screen="garage" role="tab">OUTSIDE</button><button data-screen="cabin" role="tab">INSIDE</button><button data-screen="above" role="tab">ABOVE</button></div>
+        <div class="above-stage" id="aboveStage">
+          <div class="above-car" id="aboveCar">
+            <i class="above-beam" aria-hidden="true"></i>
+            <img src="./generated/overhead-up.webp" alt="Your red truck seen from above, with the front at the top" draggable="false">
+            <i class="above-lamp" style="left:41%" aria-hidden="true"></i><i class="above-lamp" style="left:48.2%" aria-hidden="true"></i><i class="above-lamp" style="left:55.6%" aria-hidden="true"></i>
+          </div>
+          <figure class="above-cockpit" id="aboveCockpit" hidden><img src="./assets/05-interior-cockpit-topdown.jpg" alt="Looking down at the driver's seat: steering wheel, red power button and radio"><figcaption>The driver's seat: steering wheel, red power button, radio and light switches. (This photo is the white truck. Yours is red!)</figcaption></figure>
+        </div>
+        <div class="above-dock" role="group" aria-label="Above view">
+          <button type="button" data-above="truck" class="active">WHOLE TRUCK</button>
+          <button type="button" data-above="cockpit">DRIVER'S SEAT</button>
+          <button type="button" class="above-lights" id="aboveLights" aria-label="Lights">☼ LIGHTS</button>
         </div>
       </section>
 
@@ -140,6 +165,7 @@
       </section>
       <section id="academy" class="screen" aria-labelledby="academyTitle" hidden>
         <div class="page-heading"><div><p class="eyebrow"><span class="red-square"></span> JUNIOR DRIVER ACADEMY</p><h1 id="academyTitle">Earn your <em>licence.</em></h1><p class="page-subtitle">Six real controls. Your own licence.</p></div><button class="outline-button desktop-next" id="academyToLicence">VIEW MY LICENCE ↗</button></div>
+        <div class="prog-big" id="progBig"><div class="prog-head"><strong id="progBigText">0 of 6 done</strong><span id="progBigSub">6 more to earn your licence!</span></div><div class="prog-steps" id="progSteps"></div></div>
         <div class="academy-layout">
           <div class="panel lesson-focus"><div class="micro">YOUR NEXT LESSON</div><div class="academy-meter"><div class="ring" id="progressRing"><div><strong id="progressNumber">0</strong><small>OF 6</small></div></div><div><p id="academyProgressLabel">YOUR FIRST ADVENTURE STARTS HERE</p><span class="progress-sub">Everyone learns at their own speed.</span></div></div><div class="focus-divider"></div><span class="lesson-counter" id="lessonCounter">LESSON 01</span><h2 id="lessonName">Unlock your truck</h2><p id="lessonDescription">Grab your key and unlock the doors.</p><div class="lesson-instruction" id="lessonInstruction">Try the lock control in your garage.</div><button class="primary-button lesson-button" id="lessonTry">LET'S DO IT ↗</button><button class="text-button" id="lessonSpeak">♫ HEAR MY LESSON</button><div class="academy-foot">Complete all six lessons to unlock your Junior Driver's Licence.</div></div>
           <div class="panel curriculum"><div class="section-row"><h3>THE SIX DRIVER LESSONS</h3><span class="micro" id="lessonsRemaining">6 TO GO</span></div><div id="lessonGrid" class="lesson-grid" aria-label="Driving lessons"></div></div>
@@ -150,20 +176,12 @@
         <div class="page-heading"><div><p class="eyebrow"><span class="red-square"></span> THE DRIVER'S CLUB</p><h1 id="licenceTitle">Your official-ish <em>licence.</em></h1><p class="page-subtitle">A very special card for a very special driver.</p></div></div>
         <div class="licence-layout">
           <div class="panel licence-main">
-            <div class="lock-overlay" id="licenceLocked"><div class="lock-orb">◈</div><h2>Almost there, superstar.</h2><p>Finish all six lessons to earn your personalized junior driver's licence.</p><button class="primary-button" id="licenceGoAcademy">GO TO ACADEMY ↗</button></div>
+            <div class="lock-overlay" id="licenceLocked"><div class="licence-preview"><img src="./generated/junior-licence.png" alt="Your junior driver's licence, still locked"><span class="licence-preview-lock">🔒</span></div><h2 id="licenceLockTitle">Almost there!</h2><div class="licence-meter"><div class="licence-meter-bar"><i id="licenceMeterFill"></i></div><strong id="licenceMeterText">0 of 6</strong></div><p class="licence-needs-title" id="licenceNeedsTitle">Your licence still needs:</p><ul class="licence-needs" id="licenceNeeds"></ul><button class="primary-button" id="licenceGoAcademy">GO TO MY LESSONS ↗</button></div>
             <div class="licence-unlocked" id="licenceUnlocked" hidden>
               <div class="section-row"><h3>WILLIAMS LAKE · JUNIOR DRIVER'S LICENCE</h3><span class="micro">MEMBER SINCE 2026</span></div>
-              <div class="licence-art" id="licenceArt">
-                <div class="licence-art-head"><div><span class="licence-city">CITY OF WILLIAMS LAKE</span><strong>JUNIOR DRIVER'S LICENCE</strong><small>JUST FOR FUN · NOT GOVERNMENT ID</small></div><span class="licence-maple">✦</span></div>
-                <div class="licence-art-body">
-                  <div class="licence-picture" id="licencePicture"><span>YOUR<br>PHOTO</span></div>
-                  <div class="licence-fields"><small>DRIVER NAME</small><strong id="licenceName">ADDY</strong><div class="licence-meta"><div><small>LICENCE NO.</small><b id="licenceNumber">WL-001</b></div><div><small>ISSUED</small><b id="licenceIssue">DEC 2026</b></div></div><div class="licence-signature" id="licenceSignature">Certified awesome driver</div></div>
-                </div>
-                <div class="licence-art-foot"><span>MY TRUCK DRIVER'S CLUB</span><span>CLASS <b>★</b> JUNIOR</span></div>
-              </div>
+              <canvas id="licenceCanvas" class="licence-canvas" width="1536" height="1024" role="img" aria-label="Your junior driver's licence"></canvas>
               <div class="licence-actionrow"><button class="primary-button" id="photoButton">▣ ADD MY PHOTO</button><button class="outline-button" id="downloadLicence">↓ SAVE MY LICENCE</button></div>
               <p class="help-text">This is a pretend play licence, not a real identification card. Your photo and progress stay in this browser.</p>
-              <details class="licence-reference"><summary>SEE THE ORIGINAL LICENCE ARTWORK</summary><img src="./generated/junior-licence.png" loading="lazy" alt="Blank Williams Lake themed children's novelty licence artwork"></details>
             </div>
           </div>
           <button class="achievements-trigger" id="rewardsOpen" type="button">★ VIEW ACHIEVEMENTS</button>
@@ -204,7 +222,15 @@
   </div>
 
   <div id="fobModal" class="modal-backdrop bottom-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="fobTitle">
-    <div class="modal fob-modal"><div class="sheet-grip" aria-hidden="true"></div><button class="modal-close" data-close-modal aria-label="Close key fob">×</button><div class="micro">YOUR VERY OWN KEY</div><h2 id="fobTitle">Remote control.</h2><p>Just like the grown-ups. These buttons are pretend — but the fun is real.</p><img class="fob-image" src="./generated/key-fob.png" alt="Black adult-style truck key fob with silver trim" loading="lazy"><div class="fob-buttons"><button data-fob="lock">♧ <strong>LOCK</strong></button><button data-fob="unlock">♢ <strong>UNLOCK</strong></button><button data-fob="remote">⏻ <strong>REMOTE START</strong></button><button data-fob="panic">! <strong>PANIC / HONK</strong></button></div><div class="fob-extras"><button class="quick-control" data-action="horn" id="hornControl"><span class="quick-icon">♫</span><span class="quick-text">HORN</span><small>HONK!</small></button><button class="quick-control" data-action="music" id="musicControl"><span class="quick-icon">♪</span><span class="quick-text">MUSIC</span><small id="musicState">OFF</small></button></div><span id="fobFeedback" class="fob-feedback">READY FOR YOUR COMMAND</span></div>
+    <div class="modal fob-modal"><div class="sheet-grip" aria-hidden="true"></div><button class="modal-close" data-close-modal aria-label="Close remote">×</button><div class="micro">YOUR TRUCK REMOTE</div><h2 id="fobTitle">Lock or unlock.</h2>
+      <div class="lock-pair">
+        <button type="button" class="lock-big" data-fob="lock" id="fobLock"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 30V21a12 12 0 0 1 24 0v9" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><rect x="13" y="29" width="38" height="28" rx="7" fill="currentColor"/></svg><strong>LOCK</strong></button>
+        <button type="button" class="lock-big" data-fob="unlock" id="fobUnlock"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 30V21a12 12 0 0 1 23-5" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><rect x="13" y="29" width="38" height="28" rx="7" fill="currentColor"/></svg><strong>UNLOCK</strong></button>
+      </div>
+      <div class="fob-buttons"><button data-fob="remote">⏻ <strong>REMOTE START</strong></button><button data-fob="panic">! <strong>HONK</strong></button></div>
+      <div class="fob-extras"><button class="quick-control" data-action="horn" id="hornControl"><span class="quick-icon">♫</span><span class="quick-text">HORN</span><small>HONK!</small></button><button class="quick-control" data-action="music" id="musicControl"><span class="quick-icon">♪</span><span class="quick-text">MUSIC</span><small id="musicState">OFF</small></button></div>
+      <span id="fobFeedback" class="fob-feedback">YOUR TRUCK IS LOCKED</span></div>
+  </div>
   </div>
 
 
@@ -213,6 +239,45 @@
   </div>
   <div id="photoModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="photoTitle">
     <div class="modal photo-modal"><button class="modal-close" data-close-modal aria-label="Close camera">×</button><div class="micro">LICENCE PHOTO STUDIO</div><h2 id="photoTitle">Say cheese!</h2><p>Take a photo or choose one from your device. Photos never leave this browser.</p><div class="camera-frame"><video id="cameraVideo" autoplay playsinline muted></video><img id="photoPreview" alt="Your selected licence photo" hidden><span id="cameraPlaceholder">CAMERA NOT STARTED</span></div><div class="photo-actions"><button id="startCamera" class="outline-button">OPEN CAMERA</button><button id="capturePhoto" class="primary-button" disabled>TAKE PHOTO</button><label class="outline-button file-label" for="uploadPhoto">CHOOSE PHOTO<input type="file" id="uploadPhoto" accept="image/*"></label></div><p class="help-text" id="cameraHelp">You can skip a photo if you prefer.</p></div>
+  </div>
+
+  <div id="countdownModal" class="modal-backdrop countdown-modal" hidden role="dialog" aria-modal="true" aria-labelledby="cdTitle">
+    <div class="cd-wrap"><button class="modal-close" data-close-modal aria-label="Close countdown">×</button>
+      <div class="cd-confetti" id="cdConfetti" aria-hidden="true"></div>
+      <p class="cd-kicker" id="cdKicker">FRIDAY, DECEMBER 11</p>
+      <h2 id="cdTitle">Your truck is coming!</h2>
+      <img class="cd-truck" src="./generated/garage/front.webp" alt="Your red truck">
+      <div class="cd-clock" id="cdClock"><span><b data-cd="d">0</b><small>DAYS</small></span><span><b data-cd="h">00</b><small>HOURS</small></span><span><b data-cd="m">00</b><small>MINUTES</small></span><span><b data-cd="s">00</b><small>SECONDS</small></span></div>
+      <p class="cd-sub" id="cdSub">until your truck arrives!</p>
+      <button type="button" class="primary-button cd-go" data-close-modal>GO TO MY TRUCK</button>
+    </div>
+  </div>
+
+  <div id="turnModal" class="modal-backdrop turn-modal" hidden role="dialog" aria-modal="true" aria-labelledby="turnTitle">
+    <div class="turn-wrap"><button class="modal-close" data-close-modal aria-label="Close turn timer">×</button>
+      <div class="turn-setup" id="turnSetup">
+        <p class="turn-kicker">TAKING TURNS</p>
+        <h2 id="turnTitle">Whose turn is it?</h2>
+        <div class="turn-who" id="turnWho"></div>
+        <p class="turn-kicker">HOW LONG IS A TURN?</p>
+        <div class="turn-len" id="turnLen"></div>
+        <button type="button" class="primary-button turn-start" id="turnStart">START THE TIMER</button>
+      </div>
+      <div class="turn-run" id="turnRun" hidden>
+        <p class="turn-kicker">DRIVING NOW</p>
+        <h2 class="turn-name" id="turnName">ADDY'S TURN</h2>
+        <div class="turn-ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" class="tr-bg"/><circle cx="100" cy="100" r="88" class="tr-fg" id="turnArc"/></svg><strong id="turnClock">5:00</strong></div>
+        <div class="turn-actions"><button type="button" class="outline-button" id="turnPause">PAUSE</button><button type="button" class="outline-button" id="turnPlus">+1 MIN</button><button type="button" class="outline-button" id="turnStop">STOP</button></div>
+        <p class="turn-note">Keep this page open. You'll hear the horn when it's time to switch.</p>
+      </div>
+      <div class="turn-done" id="turnDone" hidden>
+        <p class="turn-kicker">BEEP BEEP!</p>
+        <h2 class="turn-switch">Time to switch!</h2>
+        <p class="turn-nextline" id="turnNextLine">Lexie, it's your turn!</p>
+        <button type="button" class="primary-button turn-next" id="turnNext">START LEXIE'S TURN</button>
+        <button type="button" class="text-button" id="turnDoneClose">ALL DONE</button>
+      </div>
+    </div>
   </div>
 
   <div id="toast" role="status" aria-live="polite" class="toast" hidden></div>

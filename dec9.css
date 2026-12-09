@@ -1,0 +1,192 @@
+/* Dec 9 2026 changes: above view, remote lock/unlock, big countdown, turn timer,
+   bigger lessons, visible progress, real licence artwork. Loaded last, so it wins. */
+
+/* ---------- Header: live countdown chip + turn timer ---------- */
+.topbar .header-delivery{cursor:pointer;border-color:#ffd16655!important;background:linear-gradient(160deg,#2a2210,#17140c)!important}
+.topbar .header-delivery .smallcaps{color:#ffd166!important}
+.topbar .header-delivery strong{font-variant-numeric:tabular-nums;color:#fff!important}
+body.truck-arrived .topbar .header-delivery{background:linear-gradient(160deg,#c0262d,#7d1219)!important;border-color:#ff8a8f!important}
+.topbar .turn-button{position:relative;width:auto!important;min-width:33px;padding:0 7px;display:flex;align-items:center;gap:4px;color:#fff}
+.topbar .turn-button .turn-icon{font-size:16px}
+.turn-chip{font:800 10px/1 'Manrope',system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.topbar .turn-button.running{background:#173a2b!important;color:#9ff5c9}
+.topbar .turn-button.alarm{background:#e33237!important;animation:turnFlash .6s steps(2) infinite}
+.profile-pill.fixed{pointer-events:none;cursor:default}
+@media(max-width:380px){.brand-word small{display:none}.brand-word{font-size:10px!important}}
+@media(max-width:350px){.brand-word{display:none!important}}
+
+/* ---------- Garage: big delivery banner ---------- */
+.delivery-banner{position:relative;z-index:6;display:flex;flex-direction:column;align-items:center;gap:5px;margin:8px 10px 8px;padding:9px 10px 10px;border:1px solid #ffd16666;border-radius:18px;background:radial-gradient(120% 140% at 50% 0%,#3b2b07 0%,#1a1408 60%,#110e08 100%);color:#fff;box-shadow:0 0 30px #ffb7001f,inset 0 1px 0 #ffffff14}
+.db-label{font:800 11px/1 'Manrope',system-ui,sans-serif;letter-spacing:.16em;color:#ffd166}
+.db-clock,.cd-clock{display:flex;gap:6px;justify-content:center}
+.db-clock>span,.cd-clock>span{display:flex;flex-direction:column;align-items:center;min-width:62px;padding:5px 4px 4px;border-radius:12px;background:#0008;border:1px solid #ffffff14}
+.db-clock b{font:800 30px/1 'Manrope',system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em;color:#fff;text-shadow:0 0 18px #ffd16677}
+.db-clock small,.cd-clock small{font:800 8px/1.4 'Manrope',system-ui,sans-serif;letter-spacing:.14em;color:#ffd166cc;margin-top:2px}
+.db-clock[hidden],.db-label[hidden],.db-party[hidden]{display:none!important}
+.db-party{font:800 20px/1.2 'Manrope',system-ui,sans-serif;letter-spacing:.02em;padding:6px 0;animation:partyPulse 1.1s ease-in-out infinite}
+body.truck-arrived .delivery-banner{background:linear-gradient(120deg,#e33237,#ff7a3d,#ffd166,#e33237);background-size:300% 100%;animation:partySlide 4s linear infinite;border-color:#fff8}
+@keyframes partySlide{to{background-position:300% 0}}
+@keyframes partyPulse{50%{transform:scale(1.06)}}
+@media(max-height:700px){.delivery-banner{margin:5px 10px;padding:6px 8px 7px}.db-clock b{font-size:24px}.db-clock>span{min-width:54px}}
+
+/* three-way view toggle */
+.view-toggle.three button{padding:10px 14px;letter-spacing:.1em}
+
+/* ---------- Above view ---------- */
+#above{display:flex;flex-direction:column;background:radial-gradient(ellipse 90% 70% at 50% 45%,#1d2228 0%,#0b0e12 60%,#08090b 100%)}
+#above .view-toggle{margin-top:10px}
+.above-stage{position:relative;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:14px 10px 6px}
+.above-car{position:relative;height:100%;max-height:100%;aspect-ratio:887/1774;max-width:100%}
+.above-car[hidden]{display:none}
+.above-car img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 18px 28px #000c);user-select:none}
+.above-lamp{position:absolute;top:11.6%;width:4.5%;aspect-ratio:1;margin-left:-2.25%;margin-top:-2.25%;border-radius:50%;background:radial-gradient(circle,#fff6d0 0%,#ffb13b 40%,#ff8a0000 72%);opacity:0;transform:scale(1);transition:opacity .25s,transform .25s;mix-blend-mode:screen}
+.above-beam{position:absolute;left:50%;bottom:97%;width:120%;height:34%;transform:translateX(-50%);background:radial-gradient(ellipse 50% 100% at 50% 100%,#fff4c855 0%,#fff4c81c 50%,#fff4c800 75%);opacity:0;transition:opacity .35s;pointer-events:none}
+.above-stage.lit .above-lamp{opacity:1;transform:scale(2.4)}
+.above-stage.lit .above-beam{opacity:1}
+.above-cockpit{margin:0;display:flex;flex-direction:column;gap:10px;align-items:center;max-width:100%}
+.above-cockpit[hidden]{display:none}
+.above-cockpit img{width:100%;max-height:52dvh;object-fit:contain;border-radius:18px;border:1px solid #ffffff1c;box-shadow:0 18px 40px #000b}
+.above-cockpit figcaption{font:500 15px/1.45 'DM Sans',system-ui,sans-serif;color:#d6dae0;text-align:center;padding:0 10px}
+.above-dock{display:flex;gap:6px;padding:8px 10px 10px}
+.above-dock button{flex:1;min-height:48px;border-radius:14px;border:1px solid #ffffff1a;background:#16181c;color:#c9ced6;font:800 11px/1 'Manrope',system-ui,sans-serif;letter-spacing:.1em}
+.above-dock button.active{background:#f7f8fa;color:#0b0d10}
+.above-dock .above-lights.active{background:#ffd166;color:#241900;border-color:#ffd166}
+
+/* ---------- Remote: big Lock and Unlock buttons (no fob picture) ---------- */
+#fobModal .fob-modal h2{margin-bottom:14px}
+.lock-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 14px}
+.lock-big{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:150px;border-radius:22px;border:2px solid #ffffff1f;background:linear-gradient(170deg,#262a31,#15171b);color:#e9ecf0;transition:transform .12s,background .2s,border-color .2s}
+.lock-big svg{width:58px;height:58px}
+.lock-big strong{font:800 18px/1 'Manrope',system-ui,sans-serif;letter-spacing:.12em}
+.lock-big:active{transform:scale(.96)}
+.lock-big[data-fob="lock"].active{border-color:#ff7a80;background:linear-gradient(170deg,#4a1b20,#24100f);color:#ffb1b5}
+.lock-big[data-fob="unlock"].active{border-color:#7cf0b8;background:linear-gradient(170deg,#173b2d,#0e1c16);color:#a8f7d0}
+#fobModal .fob-buttons{margin:0 0 4px}
+#fobModal .fob-buttons button{min-height:44px;font-size:11px}
+#fobModal .fob-extras{margin:8px 0}
+#fobModal .fob-feedback{display:block;font:800 12px/1.3 'Manrope',system-ui,sans-serif;letter-spacing:.12em}
+
+/* ---------- Drive: bigger coach text ---------- */
+.cab-hint{font:700 17px/1.35 'DM Sans',system-ui,sans-serif!important;padding:10px 14px!important;max-width:420px!important}
+@media(max-height:700px){.cab-hint{font-size:15px!important;padding:8px 12px!important}}
+
+/* ---------- Academy: big progress + big kid-readable lessons ---------- */
+#academy{overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+#academy>.page-heading{display:none!important}
+.prog-big{margin:12px 12px 10px;padding:14px 14px 12px;border-radius:18px;background:linear-gradient(160deg,#1b2a22,#121815);border:1px solid #7cf0b84d}
+.prog-head{display:flex;flex-direction:column;gap:3px;margin-bottom:12px}
+.prog-head strong{font:800 26px/1.1 'Manrope',system-ui,sans-serif;letter-spacing:-.02em;color:#fff}
+.prog-head span{font:600 17px/1.3 'DM Sans',system-ui,sans-serif;color:#a8f7d0}
+.prog-steps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.prog-step{display:flex;flex-direction:column;align-items:center;gap:5px;padding:0;border:0;background:none;color:#cfd4da}
+.prog-step span{display:grid;place-items:center;width:100%;aspect-ratio:1;max-width:52px;border-radius:50%;font-size:22px;background:#262a30;border:2px solid #ffffff22;color:#9aa1aa}
+.prog-step small{font:700 11px/1.15 'DM Sans',system-ui,sans-serif;text-align:center}
+.prog-step.done span{background:#2fbf7f;border-color:#a8f7d0;color:#05170e;font-weight:900}
+.prog-step.now span{border-color:#fff;box-shadow:0 0 0 3px #ffffff33;color:#fff}
+.prog-step.done.now span{color:#05170e}
+#academy .academy-layout{padding:0 12px 14px;gap:10px!important}
+#academy .academy-meter{display:none!important}
+#academy .lesson-focus{padding:16px!important}
+#academy .lesson-counter{font-size:12px!important;letter-spacing:.14em}
+#academy .lesson-focus h2{font-size:30px!important;line-height:1.1!important}
+#academy #lessonDescription{display:block!important;margin:2px 0 8px;font-size:18px!important;line-height:1.35!important;color:#d6dae0}
+#academy .lesson-instruction{font-size:20px!important;line-height:1.35!important;font-weight:700;color:#fff;padding:12px 14px!important;border-radius:14px;background:#22262c}
+#academy .lesson-button{min-height:54px;font-size:15px!important}
+#academy #lessonSpeak{font-size:14px!important;min-height:44px}
+#academy .curriculum{display:none!important}
+.nav-item .nav-mini#academyNavCount{display:block!important;position:absolute;top:2px;right:10%;font:800 10px/1 'Manrope',system-ui,sans-serif;padding:3px 5px;border-radius:99px;background:#e33237;color:#fff}
+.nav-item .nav-mini#academyNavCount.all{background:#2fbf7f;color:#05170e}
+
+/* ---------- Licence: the real artwork, filled in ---------- */
+#licence{overflow-y:auto!important}
+.licence-canvas{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 16px 40px #000b;margin:6px 0 12px}
+#licence .licence-unlocked{display:flex;flex-direction:column}
+#licence .licence-unlocked[hidden]{display:none}
+#licence .lock-overlay{justify-content:flex-start!important;gap:10px!important;padding:6px 2px 10px!important}
+.licence-preview{position:relative;width:100%;max-width:360px}
+.licence-preview img{display:block;width:100%;border-radius:12px;filter:grayscale(.55) brightness(.55);box-shadow:0 12px 30px #000a}
+.licence-preview-lock{position:absolute;inset:0;display:grid;place-items:center;font-size:46px}
+#licence .lock-overlay h2{font-size:26px!important;margin:4px 0 0}
+.licence-meter{display:flex;align-items:center;gap:10px;width:100%;max-width:360px}
+.licence-meter-bar{flex:1;height:16px;border-radius:99px;background:#262a30;overflow:hidden;border:1px solid #ffffff1a}
+.licence-meter-bar i{display:block;height:100%;background:linear-gradient(90deg,#2fbf7f,#a8f7d0);border-radius:99px;transition:width .5s}
+.licence-meter strong{font:800 18px/1 'Manrope',system-ui,sans-serif;white-space:nowrap}
+.licence-needs-title{font:700 16px/1.3 'DM Sans',system-ui,sans-serif!important;color:#d6dae0;margin:4px 0 0!important}
+.licence-needs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;max-width:360px}
+.licence-needs li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:#1c1f24;border:1px solid #ffffff14;text-align:left}
+.licence-needs li span{display:grid;place-items:center;width:28px;height:28px;flex:0 0 28px;border-radius:50%;background:#2c3036;font-size:15px}
+.licence-needs li strong{font:700 15px/1.15 'DM Sans',system-ui,sans-serif}
+.licence-needs li.done{background:#16281f;border-color:#7cf0b84d;color:#a8f7d0}
+.licence-needs li.done span{background:#2fbf7f;color:#05170e;font-weight:900}
+
+/* ---------- Big countdown + party ---------- */
+.countdown-modal{padding:0!important;background:radial-gradient(120% 90% at 50% 20%,#3b2b07 0%,#130f07 55%,#050403 100%)!important}
+.cd-wrap{position:relative;width:min(480px,100%);min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(30px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px));text-align:center;overflow:hidden}
+.cd-wrap .modal-close{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:3}
+.cd-kicker{margin:0;font:800 14px/1 'Manrope',system-ui,sans-serif;letter-spacing:.2em;color:#ffd166}
+.cd-wrap h2{margin:0;font:800 36px/1.05 'Manrope',system-ui,sans-serif;letter-spacing:-.03em;color:#fff}
+.cd-truck{width:min(88%,340px);height:auto;filter:drop-shadow(0 18px 30px #000d);animation:truckBob 2.4s ease-in-out infinite}
+.cd-clock{gap:8px}
+.cd-clock>span{min-width:74px;padding:10px 4px 8px;border-radius:16px}
+.cd-clock b{font:800 46px/1 'Manrope',system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 24px #ffd16699}
+.cd-clock small{font-size:10px}
+.cd-sub{margin:0;font:700 20px/1.3 'DM Sans',system-ui,sans-serif;color:#ffe7a6}
+.cd-go{min-width:220px;min-height:54px;font-size:15px!important;margin-top:6px}
+body.truck-arrived .cd-clock{display:none}
+body.truck-arrived .countdown-modal{background:radial-gradient(120% 90% at 50% 25%,#ff5a5f 0%,#a3141c 50%,#3b0509 100%)!important}
+body.truck-arrived .cd-wrap h2{font-size:46px;animation:partyPulse 1s ease-in-out infinite}
+body.truck-arrived .cd-kicker{color:#fff}
+body.truck-arrived .cd-sub{color:#fff}
+body.truck-arrived .cd-truck{animation:truckParty .9s ease-in-out infinite}
+.cd-confetti{position:absolute;inset:0;pointer-events:none;z-index:2}
+.cd-confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:confettiFall linear forwards}
+@keyframes confettiFall{to{transform:translateY(110vh) rotate(var(--r,360deg))}}
+@keyframes truckBob{50%{transform:translateY(-6px)}}
+@keyframes truckParty{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-12px) rotate(-3deg)}75%{transform:translateY(-12px) rotate(3deg)}}
+@media(max-height:700px){.cd-truck{width:min(70%,260px)}.cd-clock b{font-size:36px}.cd-clock>span{min-width:64px}.cd-wrap h2{font-size:30px}}
+
+/* ---------- Turn timer ---------- */
+.turn-modal{padding:0!important;background:#07090c!important}
+.turn-wrap{position:relative;width:min(480px,100%);min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:calc(34px + env(safe-area-inset-top,0px)) 18px calc(24px + env(safe-area-inset-bottom,0px));text-align:center}
+.turn-wrap .modal-close{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:3}
+.turn-setup,.turn-run,.turn-done{display:flex;flex-direction:column;align-items:center;gap:14px}
+.turn-setup[hidden],.turn-run[hidden],.turn-done[hidden]{display:none}
+.turn-kicker{margin:6px 0 0;font:800 13px/1 'Manrope',system-ui,sans-serif;letter-spacing:.2em;color:#9aa1aa}
+.turn-wrap h2{margin:0;font:800 32px/1.1 'Manrope',system-ui,sans-serif;letter-spacing:-.03em}
+.turn-who{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.turn-girl{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 8px;border-radius:22px;border:2px solid #ffffff1a;background:#15181c;color:#fff}
+.turn-girl .driver-avatar{width:72px;height:72px;font-size:32px}
+.turn-girl strong{font:800 22px/1 'Manrope',system-ui,sans-serif;letter-spacing:.06em}
+.turn-girl.picked{border-color:#fff;background:#23272e;box-shadow:0 0 0 4px #ffffff22}
+.turn-len{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+.turn-mins{display:flex;flex-direction:column;align-items:center;padding:12px 4px;border-radius:16px;border:2px solid #ffffff1a;background:#15181c;color:#fff}
+.turn-mins strong{font:800 28px/1 'Manrope',system-ui,sans-serif}
+.turn-mins small{font:800 10px/1.4 'Manrope',system-ui,sans-serif;letter-spacing:.14em;color:#9aa1aa}
+.turn-mins.picked{border-color:#7cf0b8;background:#173a2b}
+.turn-start,.turn-next{width:100%;min-height:60px;font-size:17px!important;margin-top:6px}
+.turn-name{font-size:40px!important;color:#fff}
+.turn-ring{position:relative;width:min(78vw,300px);aspect-ratio:1}
+.turn-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.turn-ring circle{fill:none;stroke-width:14}
+.tr-bg{stroke:#1f2328}
+.tr-fg{stroke:#7cf0b8;stroke-linecap:round;transition:stroke-dashoffset 1s linear,stroke .3s}
+.turn-ring strong{position:absolute;inset:0;display:grid;place-items:center;font:800 76px/1 'Manrope',system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.turn-run.last .tr-fg{stroke:#ffd166}
+.turn-run.last .turn-ring strong{color:#ffd166;animation:partyPulse 1s ease-in-out infinite}
+.turn-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.turn-actions button{min-height:50px;font-size:13px!important}
+.turn-note{margin:0;font:500 14px/1.4 'DM Sans',system-ui,sans-serif;color:#8b919a}
+.turn-modal.alarm{animation:turnBg .7s steps(2) infinite}
+.turn-switch{font-size:52px!important;line-height:1!important;color:#fff;animation:partyPulse .8s ease-in-out infinite}
+.turn-nextline{margin:0;font:700 24px/1.3 'DM Sans',system-ui,sans-serif;color:#fff}
+.turn-done .text-button{font-size:14px;min-height:44px;color:#fff}
+@keyframes turnBg{0%{background:#b3121b}100%{background:#e86a10}}
+@keyframes turnFlash{50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){.turn-modal.alarm{animation:none;background:#b3121b!important}}
+
+/* details button now lives inside the truck stage, under the countdown */
+#garage .truck-stage .details-trigger{position:absolute!important;top:6px!important;right:8px!important;left:auto!important;bottom:auto!important;z-index:5}
+#academy .lesson-button{min-width:180px;min-height:56px!important;font-size:17px!important}
+#licence .licence-unlocked>.section-row{display:none!important}
+#licence .licence-main{padding:10px!important}
+@media(max-width:480px){.topbar .brand-word small{display:none!important}}

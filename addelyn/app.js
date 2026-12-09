@@ -14,16 +14,20 @@
     return garage.tailgate ? 'garage/rear-tailgate.webp' : lit ? 'garage/rear-lights.webp' : 'garage/rear.webp';
   }
   const people = {
-    addy: { short: 'Addy', name: 'Addelyn Wood', initial: 'A', number: 'WL-ADDY-01' },
-    lexie: { short: 'Lexie', name: 'Alexis Wood', initial: 'L', number: 'WL-LEX-02' }
+    addy: { short: 'Addy', name: 'Addelyn Wood', initial: 'A', number: 'WL-ADDY-01', age: 'Big kid!' },
+    lexie: { short: 'Lexie', name: 'Alexis Wood', initial: 'L', number: 'WL-LEX-02', age: 'Big kid!' }
   };
+  // Per-girl pages (addelyn/, alexis/) set <html data-driver="addy|lexie">: that page is hers alone, no switching.
+  const FIXED = people[document.documentElement.dataset.driver] ? document.documentElement.dataset.driver : null;
+  // Truck day: the countdown reaches zero when Friday, December 11, 2026 begins in Williams Lake (Pacific time).
+  const DELIVERY = new Date('2026-12-11T00:00:00-08:00');
   const lessons = [
-    { title: 'Start', icon: '⏻', info: 'Wake up your truck.', hint: 'In DRIVE, press the red power button.', target: 'drive', event: 'engine' },
-    { title: 'Shift', icon: '⇅', info: 'Pick a gear.', hint: 'In DRIVE, push the shifter UP to D.', target: 'drive', event: 'shift' },
-    { title: 'Go', icon: '◉', info: 'Press the pedal to roll.', hint: 'In DRIVE, press and hold the pedal.', target: 'drive', event: 'drive' },
-    { title: 'Steer', icon: '◎', info: 'Turn the wheel.', hint: 'In DRIVE, turn the steering wheel while you drive.', target: 'drive', event: 'steer' },
-    { title: 'Lights', icon: '☼', info: 'Let your lights shine.', hint: 'In DRIVE, flip the light switch.', target: 'drive', event: 'lights' },
-    { title: 'Horn', icon: '♫', info: 'Say hello!', hint: 'In DRIVE, press the middle of the steering wheel.', target: 'drive', event: 'horn' }
+    { title: 'Turn it on', icon: '⏻', info: 'Wake up your truck!', hint: 'Press the red power button.', target: 'drive', event: 'engine' },
+    { title: 'Pick a gear', icon: '⇅', info: 'D means go forward.', hint: 'Push the shifter UP to D.', target: 'drive', event: 'shift' },
+    { title: 'Go!', icon: '◉', info: 'Time to roll!', hint: 'Press and hold the pedal to drive.', target: 'drive', event: 'drive' },
+    { title: 'Steer', icon: '◎', info: 'Stay on the road.', hint: 'Turn the steering wheel while you drive.', target: 'drive', event: 'steer' },
+    { title: 'Lights', icon: '☼', info: 'Make it bright!', hint: 'Flip the light switch.', target: 'drive', event: 'lights' },
+    { title: 'Honk!', icon: '♫', info: 'Say hello!', hint: 'Press the middle of the steering wheel. Beep beep!', target: 'drive', event: 'horn' }
   ];
   const detailItems = {
     steering: { title:'Your steering wheel', image:'./assets/16-steering-wheel-closeup.jpg', copy:'Take the wheel! Your truck has its own steering wheel with buttons, just like a grown-up vehicle.' },
@@ -41,13 +45,14 @@
     horn: 'horn.mp3', doors: 'doors.mp3', tailgate: 'tailgate.mp3',
     lights: 'lights.mp3', fob: 'key-fob.mp3', music: 'music-loop.mp3',
     belt: 'seatbelt.mp3', drive: 'drive.mp3', brake: 'brake.mp3',
-    success: 'success.mp3', collision: 'cone-hit.mp3', badge: 'badge.mp3'
+    success: 'success.mp3', collision: 'cone-hit.mp3', badge: 'badge.mp3',
+    shift: 'shift.mp3', click: 'click.mp3', sparkle: 'sparkle.mp3'
   };
-  const SCREENS = ['garage','cabin','drive','fun','academy','licence'];
+  const SCREENS = ['garage','cabin','above','drive','fun','academy','licence'];
   const storeKey = 'my-truck-v2';
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(storeKey) || '{}') || {}; } catch (_) { saved = {}; }
-  let profile = saved.active && people[saved.active] ? saved.active : null;
+  let profile = FIXED || (saved.active && people[saved.active] ? saved.active : null);
   let currentScreen = 'garage';
   let spin = 0;
   let viewOverride = null;
@@ -83,7 +88,7 @@
     return saved[profile];
   };
   const persist = () => {
-    saved.active = profile;
+    if (!FIXED) saved.active = profile;
     saved.soundOn = soundOn;
     try { localStorage.setItem(storeKey, JSON.stringify(saved)); }
     catch (e) { console.warn('Progress storage is unavailable:', e); }
@@ -199,12 +204,26 @@
       default: tone(c,t,880,.1,'sine',.08);
     }
   }
-  function playSound(kind) {
-    if (!soundOn) return;
+  const engineShots = new Set();
+  function playSound(kind, force) {
+    if (!soundOn && !force) return;
     ac();
-    if (buffers[kind]) playBuffer(kind,{gain: kind === 'horn' ? .9 : .75});
-    else synth(kind);
+    if (buffers[kind]) {
+      const n = playBuffer(kind,{gain: kind === 'horn' ? .9 : .75});
+      if (n && (kind === 'start' || kind === 'rev')) { engineShots.add(n); n.onended = () => engineShots.delete(n); }
+    } else if (soundOn || force) { const was = soundOn; soundOn = true; synth(kind); soundOn = was; }
     if (navigator.vibrate && ['lock','unlock','horn','start','shift'].includes(kind)) try { navigator.vibrate(kind === 'unlock' ? [25,60,25] : 30); } catch (_) {}
+  }
+  // Engine off means OFF: every engine sound is cut within a few hundredths of a second.
+  function hardStop(n) {
+    if (!n || !audioContext) return;
+    try { const t = audioContext.currentTime, g = n.gainNode.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value,t); g.linearRampToValueAtTime(0,t + .03); n.stop(t + .04); } catch (_) {}
+  }
+  function killEngineSound() {
+    for (const n of engineShots) hardStop(n);
+    engineShots.clear();
+    hardStop(idleNode); idleNode = null;
+    hardStop(driveNode); driveNode = null;
   }
   function stopNode(n, fade = .25) {
     if (!n) return;
@@ -219,7 +238,8 @@
   }
   function setDriveSound(speed) {
     // speed 0..1 — blends in the cruising recording and raises its pitch as the truck goes faster
-    if (!soundOn || !garage.engine || speed < .02) { if (driveNode) { stopNode(driveNode,.08); driveNode = null; } return; }
+    if (!garage.engine) { if (driveNode) { hardStop(driveNode); driveNode = null; } return; }
+    if (!soundOn || speed < .02) { if (driveNode) { stopNode(driveNode,.08); driveNode = null; } return; }
     if (!driveNode) driveNode = playBuffer('drive',{loop:true,gain:0});
     if (!driveNode) return;
     const t = audioContext.currentTime;
@@ -270,6 +290,7 @@
     $('profileAvatar').style.background = id === 'addy' ? 'linear-gradient(135deg,#f2798c,#ad1831)' : 'linear-gradient(135deg,#8e9fff,#4d47a7)';
     $('profileLabel').textContent = p.short.toUpperCase();
     $('profileModal').hidden = true;
+    licenceDrawn = '';
     selectedLesson = lessons.findIndex((l,i) => !progress().completed.includes(i));
     if (selectedLesson < 0) selectedLesson = lessons.length - 1;
     resetDrive();
@@ -286,6 +307,7 @@
   }
   function closeModal(id) {
     if (id === 'profileModal' && !profile) return;
+    if (id === 'countdownModal') stopConfetti();
     $(id).hidden = true;
     if (id === 'photoModal') stopCamera();
     $('profileButton').focus();
@@ -303,7 +325,7 @@
       if (btn.dataset.screen === name || (name === 'parking' && btn.dataset.screen === 'academy')) btn.setAttribute('aria-current','page');
       else btn.removeAttribute('aria-current');
     });
-    if (name === 'cabin') document.querySelector('.nav-item[data-screen="garage"]')?.classList.add('active');
+    if (name === 'cabin' || name === 'above') document.querySelector('.nav-item[data-screen="garage"]')?.classList.add('active');
     if (location.hash !== '#' + name) history.replaceState(null,'','#' + name);
     releaseControls();
 
@@ -444,7 +466,7 @@
       const note = $(key + 'State'); if (note) note.textContent = detail;
     }
     $('truckStatus').lastChild.textContent = garage.engine ? ' ENGINE RUNNING' : garage.locked ? ' PARKED & LOCKED' : ' PARKED & READY';
-    renderTruck(); updateDriveUI(); if (typeof renderShifter === 'function') renderShifter();
+    renderTruck(); updateDriveUI(); renderFob(); renderAbove();
   }
   function doGarageAction(action) {
     switch (action) {
@@ -456,11 +478,18 @@
         break;
       case 'engine':
         garage.engine = !garage.engine;
-        playSound(garage.engine ? 'start' : 'stop');
-        if (garage.engine) { setTimeout(() => { if (garage.engine) loopSound('idle',true); }, 4300); }
-        else loopSound('idle',false);
-        notify(garage.engine ? 'Vroom! Engine on!' : 'Engine switched off');
-        if (garage.engine) complete('engine');
+        if (garage.engine) {
+          playSound('start');
+          const on = ++engineRun;
+          setTimeout(() => { if (garage.engine && on === engineRun) loopSound('idle',true); }, 4300);
+          notify('Vroom! Engine on!');
+          complete('engine');
+        } else {
+          engineRun++;
+          engineOff();
+          playSound('click');
+          notify('Truck off');
+        }
         break;
       case 'lights':
         garage.lights = !garage.lights;
@@ -490,6 +519,16 @@
     }
     updateGarage();
   }
+  let engineRun = 0;
+  function engineOff() {
+    // Stop right away: sound, motion, rev and gear all end now.
+    killEngineSound();
+    held.gas = false; drive.speed = 0;
+    if (typeof cab !== 'undefined') {
+      cab.gas = false; cab.speed = 0; cab.rev = 0;
+      if (cab.gear !== 'N') { cab.prevGear = 'N'; cab.gear = 'N'; cab.fade = 1; }
+    }
+  }
   function fobAction(type) {
     if (type === 'lock' && !garage.locked) doGarageAction('lock');
     else if (type === 'unlock' && garage.locked) doGarageAction('lock');
@@ -497,8 +536,13 @@
       if (!garage.engine) doGarageAction('engine'); else { playSound('fob'); notify('Engine is already running'); }
     } else if (type === 'panic') doGarageAction('horn');
     else { playSound('fob'); if (type==='lock'||type==='unlock') lockShow(type==='lock'); }
-    $('fobFeedback').textContent = ({lock:'DOORS LOCKED',unlock:'DOORS UNLOCKED',remote:'REMOTE START ACTIVATED',panic:'HONK! HONK!'})[type] || 'READY';
+    $('fobFeedback').textContent = ({lock:'YOUR TRUCK IS LOCKED',unlock:'YOUR TRUCK IS UNLOCKED',remote:'ENGINE ON',panic:'HONK! HONK!'})[type] || 'READY';
+    renderFob();
     complete('fob');
+  }
+  function renderFob() {
+    $('fobLock')?.classList.toggle('active',garage.locked);
+    $('fobUnlock')?.classList.toggle('active',!garage.locked);
   }
   let dragPointer = null, lastDragX = 0, dragDistance = 0;
   function initSpin() {
@@ -782,19 +826,39 @@
       b.addEventListener('click',()=>{selectedLesson=i;renderProgress();});
       grid.appendChild(b);
     });
+    // Big, at-a-glance progress: steps strip in the Academy, checklist on the licence, count on the tab.
+    const left=lessons.length-done, name=people[profile].short;
+    $('academyNavCount').hidden=false;
+    $('academyNavCount').classList.toggle('all',all);
+    $('progBigText').textContent=all?'All 6 done!':done+' of '+lessons.length+' done';
+    $('progBigSub').textContent=all?'You earned your licence, '+name+'!':left===1?'Just 1 more for your licence!':left+' more for your licence!';
+    const steps=$('progSteps');steps.replaceChildren();
+    lessons.forEach((l,i)=>{
+      const finished=p.completed.includes(i);
+      const b=document.createElement('button');b.type='button';
+      b.className='prog-step'+(finished?' done':'')+(selectedLesson===i?' now':'');
+      b.setAttribute('aria-label',l.title+(finished?', done':', not done yet'));
+      const ic=document.createElement('span');ic.textContent=finished?'✓':l.icon;
+      const t=document.createElement('small');t.textContent=l.title;
+      b.append(ic,t);b.addEventListener('click',()=>{selectedLesson=i;renderProgress();});
+      steps.appendChild(b);
+    });
     $('licenceLocked').hidden=all;
     $('licenceUnlocked').hidden=!all;
     $('walletCard').hidden=!all;
+    $('licenceLockTitle').textContent=done===0?'Your licence is waiting!':left===1?'One more to go, '+name+'!':'Almost there, '+name+'!';
+    $('licenceMeterFill').style.width=(done/lessons.length*100)+'%';
+    $('licenceMeterText').textContent=done+' of '+lessons.length;
+    const needs=$('licenceNeeds');needs.replaceChildren();
+    lessons.forEach((l,i)=>{
+      const finished=p.completed.includes(i);
+      const li=document.createElement('li');li.className=finished?'done':'';
+      const mark=document.createElement('span');mark.textContent=finished?'✓':l.icon;
+      const t=document.createElement('strong');t.textContent=l.title;
+      li.append(mark,t);needs.appendChild(li);
+    });
     if (all) $('walletName').textContent=people[profile].name.toUpperCase();
-    if(all){
-      $('licenceName').textContent=people[profile].name.toUpperCase();
-      $('licenceNumber').textContent=people[profile].number;
-      const day=new Date((p.unlockedAt||'2026-12-12')+'T12:00:00');
-      $('licenceIssue').textContent=day.toLocaleDateString('en-CA',{month:'short',year:'numeric'}).toUpperCase();
-      $('licenceSignature').textContent=people[profile].short+' ★ junior driver';
-      $('licencePicture').style.backgroundImage=p.photo?'url('+p.photo+')':'none';
-      $('licencePicture').textContent=p.photo?'':'YOUR PHOTO';
-    }
+    if(all) drawLicence();
     const badges=[
       {label:'STARTER',icon:'⏻',count:1},
       {label:'BRIGHT LIGHTS',icon:'☼',count:2},
@@ -847,47 +911,222 @@
       $('cameraHelp').textContent='Ready! Get your best driver smile.';
     } catch(e){$('cameraHelp').textContent='Could not open camera. Choose a photo instead. (The camera needs HTTPS or localhost.)';}
   }
+  /* ---------- Licence: Oran's artwork, filled in for the girl who earned it ---------- */
+  const LIC_ART = new Image(); LIC_ART.src = ROOT + 'junior-licence.png';
+  let licenceDrawn = '';
+  const imgReady = im => im.complete && im.naturalWidth ? Promise.resolve(im) : new Promise(r => { im.addEventListener('load',() => r(im),{once:true}); im.addEventListener('error',() => r(null),{once:true}); });
+  async function drawLicence() {
+    const p = progress(), who = people[profile], key = profile + '|' + (p.photo || '').length + '|' + p.unlockedAt;
+    if (licenceDrawn === key) return;
+    licenceDrawn = key;
+    const cv = $('licenceCanvas'), x = cv.getContext('2d');
+    try { await Promise.all([document.fonts.load('800 40px Manrope'),document.fonts.load('700 70px Caveat')]); } catch (_) {}
+    const art = await imgReady(LIC_ART);
+    if (licenceDrawn !== key) return;
+    x.clearRect(0,0,1536,1024);
+    if (art) x.drawImage(art,0,0,1536,1024);
+    else { x.fillStyle = '#eaf3fb'; x.fillRect(0,0,1536,1024); }
+    if (p.photo) {
+      const ph = await imgReady(Object.assign(new Image(),{src:p.photo}));
+      if (ph && licenceDrawn === key) {
+        const bx = 72, by = 294, bw = 360, bh = 430, sc = Math.max(bw / ph.naturalWidth,bh / ph.naturalHeight);
+        x.save(); x.beginPath(); roundRect(x,bx,by,bw,bh,22); x.clip();
+        x.drawImage(ph,bx + (bw - ph.naturalWidth * sc) / 2,by + (bh - ph.naturalHeight * sc) / 2,ph.naturalWidth * sc,ph.naturalHeight * sc);
+        x.restore();
+      }
+    }
+    const issued = new Date((p.unlockedAt || new Date().toISOString().slice(0,10)) + 'T12:00:00');
+    const fields = [
+      [who.name, 718, 339, 730], [who.age || 'Junior driver', 720, 424, 340], [who.number, 728, 503, 425],
+      ['Red Ram 1500 RHO', 712, 585, 445], ['Never! Drive forever', 708, 668, 445]
+    ];
+    x.fillStyle = '#0f2c4c'; x.textBaseline = 'middle'; x.textAlign = 'left';
+    for (const [text,fx,fy,max] of fields) { x.font = '800 38px Manrope, system-ui, sans-serif'; x.fillText(text,fx,fy,max); }
+    x.font = '700 92px Caveat, "Segoe Script", cursive'; x.fillStyle = '#1a3f8a'; x.textBaseline = 'alphabetic';
+    x.fillText(who.short,744,846,430);
+    x.font = '800 22px Manrope, system-ui, sans-serif'; x.fillStyle = '#3d5878';
+    x.fillText('EARNED ' + issued.toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric'}).toUpperCase(),490,948);
+  }
   function licenceDownload() {
     const p=progress();
     if(p.completed.length!==lessons.length)return;
-    const c=document.createElement('canvas');c.width=1400;c.height=890;const ctx=c.getContext('2d');
-    const bg=ctx.createLinearGradient(0,0,1400,890);bg.addColorStop(0,'#f7faf8');bg.addColorStop(1,'#dde5e5');ctx.fillStyle=bg;ctx.fillRect(0,0,1400,890);
-    ctx.fillStyle='#c9323b';ctx.fillRect(0,0,1400,18);ctx.fillRect(0,865,1400,25);
-    ctx.fillStyle='#99252d';ctx.font='800 30px Arial';ctx.fillText('CITY OF WILLIAMS LAKE',75,96);
-    ctx.fillStyle='#172a34';ctx.font='bold 68px Arial';ctx.fillText('JUNIOR DRIVER’S LICENCE',75,170);
-    ctx.font='bold 24px Arial';ctx.fillText('JUST FOR FUN  •  NOT GOVERNMENT ID',78,221);
-    ctx.fillStyle='#c9323b';ctx.fillRect(75,246,1250,8);
-    ctx.fillStyle='#d4dedf';roundRect(ctx,74,310,385,430,25);ctx.fill();
-    const drawDetails=()=>{
-      ctx.fillStyle='#516470';ctx.font='bold 24px Arial';ctx.fillText('DRIVER NAME',525,348);
-      ctx.fillStyle='#172a34';ctx.font='bold 64px Arial';ctx.fillText(people[profile].name.toUpperCase(),525,424,760);
-      ctx.fillStyle='#516470';ctx.font='bold 24px Arial';ctx.fillText('LICENCE NUMBER',525,515);ctx.fillText('ISSUED',960,515);
-      ctx.fillStyle='#172a34';ctx.font='bold 36px Arial';ctx.fillText(people[profile].number,525,562);
-      const issued=new Date((p.unlockedAt||'2026-12-12')+'T12:00:00');
-      ctx.fillText(issued.toLocaleDateString('en-CA',{month:'short',year:'numeric'}).toUpperCase(),960,562);
-      ctx.fillStyle='#63747b';ctx.font='italic 36px Georgia';ctx.fillText(people[profile].short+' ★ junior driver',525,670);
-      ctx.strokeStyle='#a4b2b7';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(525,700);ctx.lineTo(1260,700);ctx.stroke();
-      ctx.fillStyle='#29333a';ctx.font='bold 27px Arial';ctx.fillText('MY TRUCK DRIVER’S CLUB',76,823);
-      ctx.textAlign='right';ctx.fillText('★ CLASS JUNIOR',1310,823);ctx.textAlign='left';
-      const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='My-Truck-Junior-Licence-'+profile+'.png';a.click();
+    drawLicence().then(()=>{
+      const a=document.createElement('a');a.href=$('licenceCanvas').toDataURL('image/png');a.download='My-Truck-Junior-Licence-'+profile+'.png';a.click();
       notify('Your licence is ready to save!');
+    });
+  }
+  /* ---------- Truck day countdown: days, hours, minutes, seconds, then a party that stays ---------- */
+  const two = n => String(n).padStart(2,'0');
+  let arrivedShown = false, confettiTimer = null;
+  function setDeliveryText() {
+    const ms = DELIVERY - Date.now(), arrived = ms <= 0;
+    document.body.classList.toggle('truck-arrived',arrived);
+    if (!arrived) {
+      const t = Math.floor(ms / 1000), d = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60), sec = t % 60;
+      const parts = { d:String(d), h:two(h), m:two(m), s:two(sec) };
+      document.querySelectorAll('[data-cd]').forEach(el => { el.textContent = parts[el.dataset.cd]; });
+      $('countdown').textContent = d > 0 ? d + 'd ' + two(h) + ':' + two(m) : two(h) + ':' + two(m) + ':' + two(sec);
+      $('countdownLabel').textContent = 'TRUCK DAY';
+      $('dbLabel').textContent = d === 0 ? 'TRUCK DAY IS TOMORROW! ONLY' : 'YOUR TRUCK ARRIVES IN';
+      $('cdTitle').textContent = d === 0 ? 'Tomorrow is truck day!' : 'Your truck is coming!';
+      $('cdSub').textContent = 'until truck day!';
+      $('cdKicker').textContent = 'FRIDAY, DECEMBER 11';
+    } else {
+      $('countdown').textContent = 'IT’S HERE!';
+      $('countdownLabel').textContent = '🎉 TRUCK';
+      $('cdTitle').textContent = 'Your truck is here!';
+      $('cdKicker').textContent = 'IT’S TRUCK DAY!';
+      $('cdSub').textContent = 'Go find a grown-up and go for a drive!';
+      if (!arrivedShown) {
+        arrivedShown = true;
+        const today = new Date().toDateString();
+        // Pop the party open the moment it hits zero, and once a day after that.
+        if (ms > -2000 || saved.partyShown !== today) {
+          saved.partyShown = today; persist();
+          openCountdown();
+          playSound('horn',true); setTimeout(() => playSound('badge',true),900);
+        }
+      }
+    }
+    $('dbClock').hidden = arrived; $('dbParty').hidden = !arrived; $('dbLabel').hidden = arrived;
+  }
+  function openCountdown() {
+    showModal('countdownModal');
+    if (Date.now() >= DELIVERY) startConfetti();
+  }
+  function startConfetti() {
+    const box = $('cdConfetti'); stopConfetti();
+    const colours = ['#ff4d6d','#ffd166','#7cf0b8','#7cc7ff','#ffffff','#e33237'];
+    const add = () => {
+      for (let i = 0; i < 6; i++) {
+        const c = document.createElement('i');
+        c.style.left = Math.random() * 100 + '%';
+        c.style.background = colours[Math.floor(Math.random() * colours.length)];
+        c.style.animationDuration = (2.4 + Math.random() * 2) + 's';
+        c.style.setProperty('--r',(Math.random() * 720 - 360) + 'deg');
+        c.addEventListener('animationend',() => c.remove());
+        box.appendChild(c);
+      }
     };
-    if(p.photo){
-      const image=new Image();image.onload=()=>{ctx.drawImage(image,75,312,382,428);drawDetails();};image.onerror=drawDetails;image.src=p.photo;
-    }else{
-      ctx.fillStyle='#65737c';ctx.font='bold 26px Arial';ctx.fillText('YOUR PHOTO',172,527);drawDetails();
+    add(); confettiTimer = setInterval(add,260);
+  }
+  function stopConfetti() { clearInterval(confettiTimer); confettiTimer = null; const b = $('cdConfetti'); if (b) b.replaceChildren(); }
+
+  /* ---------- Turn timer: share the driving fairly. Works fully in the page (big clock + horn). ---------- */
+  const TURN_LENGTHS = [2,3,5,10];
+  const turn = Object.assign({ who:FIXED || 'addy', mins:5, endAt:0, left:0, paused:false, running:false, done:false }, saved.turn || {});
+  let wakeLock = null;
+  const otherGirl = id => id === 'addy' ? 'lexie' : 'addy';
+  function saveTurn() { saved.turn = { who:turn.who, mins:turn.mins, endAt:turn.endAt, left:turn.left, paused:turn.paused, running:turn.running, done:turn.done }; persist(); }
+  async function keepAwake(on) {
+    try {
+      if (on && !wakeLock && navigator.wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release',() => { wakeLock = null; }); }
+      if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+    } catch (_) { wakeLock = null; }
+  }
+  function turnRemaining() { return turn.paused ? turn.left : Math.max(0,turn.endAt - Date.now()); }
+  function startTurn(who) {
+    primeAudio();
+    turn.who = who; turn.running = true; turn.done = false; turn.paused = false;
+    turn.endAt = Date.now() + turn.mins * 60000; turn.left = 0;
+    saveTurn(); keepAwake(true); playSound('click');
+    renderTurn();
+  }
+  function stopTurn() { turn.running = false; turn.done = false; turn.paused = false; saveTurn(); keepAwake(false); renderTurn(); }
+  function finishTurn(alarm) {
+    turn.running = false; turn.done = true; saveTurn(); keepAwake(false);
+    if (alarm) {
+      // Always heard, even with game sounds muted: this is the whole point of the timer.
+      playSound('horn',true); setTimeout(() => playSound('horn',true),1100); setTimeout(() => playSound('success',true),2300);
+      if (navigator.vibrate) try { navigator.vibrate([400,200,400,200,400]); } catch (_) {}
+    }
+    if ($('turnModal').hidden) showModal('turnModal');
+    renderTurn();
+  }
+  function renderTurn() {
+    const ms = turnRemaining(), total = turn.mins * 60000, secs = Math.ceil(ms / 1000);
+    const clock = Math.floor(secs / 60) + ':' + two(secs % 60);
+    $('turnSetup').hidden = turn.running || turn.done;
+    $('turnRun').hidden = !turn.running;
+    $('turnDone').hidden = !turn.done;
+    $('turnChip').hidden = !turn.running && !turn.done;
+    $('turnChip').textContent = turn.done ? 'SWITCH!' : clock;
+    $('turnOpen').classList.toggle('running',turn.running);
+    $('turnOpen').classList.toggle('alarm',turn.done);
+    $('turnModal').classList.toggle('alarm',turn.done);
+    if (turn.running) {
+      $('turnName').textContent = people[turn.who].short.toUpperCase() + '’S TURN';
+      $('turnClock').textContent = clock;
+      const arc = $('turnArc'), len = 2 * Math.PI * 88;
+      arc.style.strokeDasharray = len; arc.style.strokeDashoffset = len * (1 - ms / total);
+      $('turnPause').textContent = turn.paused ? 'GO ON' : 'PAUSE';
+      $('turnRun').classList.toggle('last',secs <= 10);
+    }
+    if (turn.done) {
+      const next = people[otherGirl(turn.who)].short;
+      $('turnNextLine').textContent = next + ', it’s your turn!';
+      $('turnNext').textContent = 'START ' + next.toUpperCase() + '’S TURN';
+    }
+    if (!turn.running && !turn.done) {
+      const who = $('turnWho'); who.replaceChildren();
+      for (const id of Object.keys(people)) {
+        const b = document.createElement('button'); b.type = 'button';
+        b.className = 'turn-girl ' + id + (turn.who === id ? ' picked' : '');
+        b.innerHTML = '<span class="driver-avatar ' + id + '-avatar">' + people[id].initial + '</span><strong>' + people[id].short.toUpperCase() + '</strong>';
+        b.addEventListener('click',() => { turn.who = id; playSound('click'); renderTurn(); });
+        who.appendChild(b);
+      }
+      const len = $('turnLen'); len.replaceChildren();
+      for (const m of TURN_LENGTHS) {
+        const b = document.createElement('button'); b.type = 'button';
+        b.className = 'turn-mins' + (turn.mins === m ? ' picked' : '');
+        b.innerHTML = '<strong>' + m + '</strong><small>MIN</small>';
+        b.addEventListener('click',() => { turn.mins = m; playSound('click'); renderTurn(); });
+        len.appendChild(b);
+      }
+      $('turnStart').textContent = 'START ' + people[turn.who].short.toUpperCase() + '’S TURN';
     }
   }
-  function setDeliveryText(){
-    const now=new Date(),delivery=new Date('2026-12-11T12:00:00-08:00');
-    if(now<delivery) {
-      const days=Math.ceil((delivery-now)/86400000);
-      $('countdown').textContent=days>1?days+' DAYS':days===1?'TOMORROW':'TODAY';
-      $('countdownHint').textContent='Friday, Dec 11 · Est. arrival';
-    } else {
-      $('countdown').textContent='ARRIVED';
-      $('countdownHint').textContent='Delivery expected Dec 11, 2026';
-    }
+  function tickTurn() {
+    if (turn.running && !turn.paused && turnRemaining() <= 0) finishTurn(true);
+    else if (turn.running || turn.done) renderTurn();
+  }
+  function bindTurn() {
+    $('turnOpen').addEventListener('click',() => { renderTurn(); showModal('turnModal'); });
+    $('turnStart').addEventListener('click',() => startTurn(turn.who));
+    $('turnStop').addEventListener('click',stopTurn);
+    $('turnPause').addEventListener('click',() => {
+      if (turn.paused) { turn.endAt = Date.now() + turn.left; turn.paused = false; keepAwake(true); }
+      else { turn.left = turnRemaining(); turn.paused = true; }
+      saveTurn(); renderTurn();
+    });
+    $('turnPlus').addEventListener('click',() => {
+      if (turn.paused) turn.left += 60000; else turn.endAt += 60000;
+      turn.mins = Math.max(turn.mins,Math.ceil(turnRemaining() / 60000)); saveTurn(); renderTurn();
+    });
+    $('turnNext').addEventListener('click',() => startTurn(otherGirl(turn.who)));
+    $('turnDoneClose').addEventListener('click',() => { stopTurn(); closeModal('turnModal'); });
+    document.addEventListener('visibilitychange',() => { if (!document.hidden && turn.running && !turn.paused) keepAwake(true); tickTurn(); });
+    // A turn that ran out while the page was closed shows "Time to switch!" without an old alarm.
+    if (turn.running && !turn.paused && turnRemaining() <= 0) finishTurn(false);
+    else if (turn.running && !turn.paused) keepAwake(true);
+    renderTurn();
+  }
+
+  /* ---------- Above: the truck from the top, plus a look down at the driver's seat ---------- */
+  function renderAbove() {
+    const st = $('aboveStage'); if (!st) return;
+    st.classList.toggle('lit',garage.lights);
+    $('aboveLights').classList.toggle('active',garage.lights);
+  }
+  function bindAbove() {
+    document.querySelectorAll('[data-above]').forEach(b => b.addEventListener('click',() => {
+      const cockpit = b.dataset.above === 'cockpit';
+      $('aboveCar').hidden = cockpit; $('aboveCockpit').hidden = !cockpit;
+      document.querySelectorAll('[data-above]').forEach(o => o.classList.toggle('active',o === b));
+      playSound('click');
+    }));
+    $('aboveLights').addEventListener('click',() => doGarageAction('lights'));
   }
 
   // Spoken directions are optional; every lesson remains playable without audio.
@@ -1000,7 +1239,11 @@
       showModal('detailModal');
     }));
     $('walletCard').addEventListener('click',()=>showScreen('licence'));
-    $('profileButton').addEventListener('click',()=>showModal('profileModal'));
+    if (!FIXED) $('profileButton').addEventListener('click',()=>showModal('profileModal'));
+    $('countdownChip').addEventListener('click',openCountdown);
+    $('deliveryBanner').addEventListener('click',openCountdown);
+    bindTurn();
+    bindAbove();
     $('detailsOpen').addEventListener('click',()=>showModal('detailsSheet'));
     $('rewardsOpen').addEventListener('click',()=>showModal('rewardsModal'));
     $('parkingBack').addEventListener('click',()=>showScreen('academy'));
@@ -1377,6 +1620,7 @@
     glow('power','#ff3040aa',garage.engine);
     glow('light','#ffd08acc',garage.lights);
     glow('speed','#9dff9daa',cab.hi && garage.engine);
+    if (cab.powerHint > 0 && !garage.engine) { cab.powerHint -= dt; glow('power','#ff6b75cc',true,2.2 + Math.sin(cab.t * 9) * .5); }
     if (cab.gas) { const [px,py] = P(CAB.pedal.x,CAB.pedal.y); x.fillStyle = '#0006'; x.beginPath(); x.ellipse(px,py + 4,CAB.pedal.r * .6 * sc,CAB.pedal.r * 1.05 * sc,0,0,Math.PI*2); x.fill(); }
     // coach ring on the control to use next
     const step = lessonsOn && !cab.coachDone && COACH[cab.coach];
@@ -1390,9 +1634,16 @@
     x.restore();
     if (lessonsOn) coachStep();
   }
+  // Truck is off: no sound at all, just one gentle reminder and a glow on the power button.
+  let powerNagAt = -1e9;
+  function needPower() {
+    cab.powerHint = 2;
+    const now = performance.now();
+    if (now - powerNagAt > 4000) { powerNagAt = now; notify('Press the red power button first!'); }
+  }
   function setGear(gear) {
     if (gear === cab.gear) return;
-    if (gear !== 'N' && !garage.engine) { notify('Press the red power button first!'); playSound('fob'); return; }
+    if (gear !== 'N' && !garage.engine) { needPower(); return; }
     cab.prevGear = cab.gear; cab.gear = gear; cab.fade = 0; playSound('shift');
     if (gear === 'D') complete('shift');
     if (gear === 'R') cab.beepT = 0;
@@ -1405,7 +1656,7 @@
     const act = (k,cx) => {
       if (k === 'power') { doGarageAction('engine'); if (!garage.engine) { if (cab.gear !== 'N') { cab.prevGear = cab.gear; cab.gear = 'N'; cab.fade = 0; } cab.gas = false; if (radio.on) toggleRadio(false); } }
       else if (k === 'light') doGarageAction('lights');
-      else if (k === 'speed') { if (!garage.engine) { notify('Press the red power button first!'); return; } cab.hi = !cab.hi; cab.hiTouched = true; playSound('click'); notify(cab.hi ? 'HIGH — a little faster!' : 'LOW — nice and gentle.'); }
+      else if (k === 'speed') { if (!garage.engine) { needPower(); return; } cab.hi = !cab.hi; cab.hiTouched = true; playSound('click'); notify(cab.hi ? 'HIGH — a little faster!' : 'LOW — nice and gentle.'); }
       else if (k === 'radio') { if (!garage.engine) { notify('Turn on the truck to play the radio'); return; } toggleRadio(); }
       else if (k === 'radioBtns') {
         if (!garage.engine) { notify('Turn on the truck to play the radio'); return; }
@@ -1416,7 +1667,7 @@
     };
     const gas = on => { cab.gas = on;
       if (!on) return;
-      if (!garage.engine) notify('Press the red power button first!');
+      if (!garage.engine) needPower();
       else if (cab.gear === 'N' && currentScreen === 'drive') notify('Push the shifter UP to D first!');
       else if (currentScreen === 'cabin') playSound('start'); };
     const pickGear = (el,y) => { const r = el.getBoundingClientRect(), f = (y - r.top) / r.height; setGear(f < .38 ? 'D' : f > .62 ? 'R' : 'N'); };
@@ -1492,7 +1743,7 @@
     for (let i = 0; i < 5; i++) { const sx = w * (.1 + i * .2), sg = x.createRadialGradient(sx,0,2,sx,0,w * .22); sg.addColorStop(0,'#ffffff30'); sg.addColorStop(1,'#ffffff00'); x.fillStyle = sg; x.fillRect(sx - w * .22,0,w * .44,w * .22); }
     
     x.fillStyle = '#ffffff40'; x.font = `800 ${Math.max(10,w * .03)}px Manrope, system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillText('ADDY & LEXIE\'S GARAGE',w / 2,floorY * .55);
+    x.fillText(FIXED ? people[FIXED].short.toUpperCase() + '\'S GARAGE' : 'ADDY & LEXIE\'S GARAGE',w / 2,floorY * .55);
     const fg = x.createLinearGradient(0,floorY,0,h); fg.addColorStop(0,'#1c1d21'); fg.addColorStop(1,'#060607');
     x.fillStyle = fg; x.fillRect(0,floorY,w,h - floorY);
     if (garage.lights) {
@@ -1504,8 +1755,18 @@
     return false;
   }
   function renderShifter() {}
+  function setupDriver() {
+    if (!FIXED) return;
+    // This page belongs to one girl: her name, her progress, no chooser.
+    const p = people[FIXED], btn = $('profileButton');
+    btn.classList.add('fixed'); btn.setAttribute('aria-label',p.short + '’s truck'); btn.tabIndex = -1;
+    btn.querySelector('.tiny-chevron')?.remove();
+    document.title = 'My Truck · ' + p.short;
+  }
   function init() {
+    setupDriver();
     setDeliveryText();
+    setInterval(() => { setDeliveryText(); tickTurn(); },1000);
     initSpin();
     bindUI();
     initCabin();
@@ -1514,6 +1775,7 @@
     resetPark();
     if(profile) switchProfile(profile);
     else showModal('profileModal');
+    renderFob(); renderAbove();
     const target=location.hash.slice(1);
     showScreen(SCREENS.includes(target)?target:'garage');
     requestAnimationFrame(tick);
