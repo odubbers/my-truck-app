@@ -1224,6 +1224,13 @@
   function bindUI() {
     document.querySelectorAll('[data-screen]').forEach(b=>b.addEventListener('click',()=>showScreen(b.dataset.screen)));
     document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>doGarageAction(b.dataset.action)));
+    // Key fob: the pressed key's icon lights up and the little red LED blinks, like a real remote.
+    document.querySelectorAll('.fob-key').forEach(k=>k.addEventListener('pointerdown',()=>{
+      const fob = k.closest('.key-fob');
+      k.classList.remove('pressed'); fob.classList.remove('blink'); void k.offsetWidth;
+      k.classList.add('pressed'); fob.classList.add('blink');
+      clearTimeout(k._pt); k._pt = setTimeout(() => { k.classList.remove('pressed'); fob.classList.remove('blink'); },650);
+    }));
     document.querySelectorAll('[data-profile]').forEach(b=>b.addEventListener('click',()=>switchProfile(b.dataset.profile)));
     document.querySelectorAll('[data-fob]').forEach(b=>b.addEventListener('click',()=>fobAction(b.dataset.fob)));
     document.querySelectorAll('[data-close-modal]').forEach(b=>b.addEventListener('click',()=>closeModal(b.closest('.modal-backdrop').id)));
@@ -1396,7 +1403,7 @@
     const s = radio.current();
     if ($('radioName')) { $('radioName').textContent = radio.on ? s.name : 'RADIO OFF'; if ($('radioSub')) $('radioSub').textContent = radio.on ? s.sub : ''; }
     if ($('radioPlay')) $('radioPlay').textContent = radio.on ? '❚❚' : '▶';
-    const m = $('musicControl'); if (m) { m.classList.toggle('active',radio.on); }
+    document.querySelectorAll('[data-action="music"]').forEach(m => m.classList.toggle('active',radio.on));
     if ($('musicState')) $('musicState').textContent = radio.on ? 'PLAYING' : 'OFF';
   }
   function toggleRadio(force) {
